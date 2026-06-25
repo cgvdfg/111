@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>企业财务单据智能审核与风险识别系统 V1.0</title>
+  <meta name="description" content="面向费用报销与财务共享场景的企业财务单据智能审核、风险识别、规则管理与审计留痕演示系统。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%232457a6'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-size='24' font-family='Arial' fill='white' font-weight='700'%3EFA%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <section id="loginScreen" class="login-screen">
+    <div class="audit-stream">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="login-copy">
+      <span class="pill">FINANCE AUDIT ENGINE V1.0</span>
+      <h1>企业财务单据智能审核与风险识别系统</h1>
+      <p>面向费用报销与财务共享审核场景，系统依据制度规则完成单据预审、风险识别和审核意见生成，财务人员重点复核异常事项。</p>
+      <div class="login-chain">
+        <b>单据接入</b><i></i><b>自动审核</b><i></i><b>风险分级</b><i></i><b>人工复核</b><i></i><b>审计留痕</b>
+      </div>
+      <div class="login-live">
+        <article><strong>6</strong><span>审核规则</span></article>
+        <article><strong>4级</strong><span>风险分级</span></article>
+        <article><strong>关键</strong><span>操作留痕</span></article>
+      </div>
+    </div>
+    <form id="loginForm" class="login-card">
+      <strong>系统登录</strong>
+      <label>账号<input name="account" placeholder="请输入账号" autocomplete="username"></label>
+      <label>密码<input name="password" type="password" placeholder="请输入密码" autocomplete="current-password"></label>
+      <label>角色<select name="role">
+        <option>财务主管</option>
+        <option>财务审核员</option>
+        <option>报销申请人</option>
+        <option>内审人员</option>
+        <option>系统管理员</option>
+      </select></label>
+      <button class="primary">进入审核工作台</button>
+      <button id="initAccountBtn" type="button" class="secondary">初始化账号</button>
+      <p>首次使用请先初始化账号，之后系统会校验账号、密码和角色。</p>
+    </form>
+  </section>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">FA</div>
+        <section>
+          <h1>智能审核引擎</h1>
+          <p>Voucher Audit V1.0</p>
+        </section>
+      </div>
+      <nav>
+        <button class="nav active" data-view="dashboard">审核工作台</button>
+        <button class="nav" data-view="intake">单据接入</button>
+        <button class="nav" data-view="review">自动审核</button>
+        <button class="nav" data-view="risk">风险中心</button>
+        <button class="nav" data-view="rules">规则引擎</button>
+        <button class="nav" data-view="knowledge">制度依据</button>
+        <button class="nav" data-view="decision">人工复核</button>
+        <button class="nav" data-view="auditTrail">审计留痕</button>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">企业财务单据智能审核与风险识别系统 V1.0</p>
+          <h2 id="pageTitle">审核工作台</h2>
+        </div>
+        <div class="top-actions">
+          <input id="globalSearch" placeholder="搜索单据编号、申请人、风险规则">
+          <select id="roleSelect">
+            <option>财务主管</option>
+            <option>财务审核员</option>
+            <option>报销申请人</option>
+            <option>内审人员</option>
+            <option>系统管理员</option>
+          </select>
+          <button id="backDashboard" class="secondary">返回工作台</button>
+          <button id="resetData" class="secondary">恢复样例</button>
+          <button id="logoutButton" class="secondary">退出</button>
+          <span id="roleScope" class="role-scope">当前权限：全部</span>
+        </div>
+      </header>
+
+      <section id="dashboard" class="view active">
+        <div class="hero">
+          <div>
+            <span>规则审核 + 风险解释 + 审计留痕</span>
+            <h3>以制度规则驱动费用单据智能预审</h3>
+            <p>系统根据预算、发票、附件、科目和审批要求形成审核结论，并记录规则命中、人工处理和状态变化。</p>
+          </div>
+          <div class="score-ring">
+            <small>自动审核率</small>
+            <strong id="autoRate">0%</strong>
+            <em>Auto Review</em>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <article><span>待审核单据</span><strong id="mPending">0</strong><em>张</em></article>
+          <article><span>自动通过</span><strong id="mPass">0</strong><em>无风险</em></article>
+          <article><span>需人工复核</span><strong id="mManual">0</strong><em>中高风险</em></article>
+          <article><span>高风险单据</span><strong id="mHigh">0</strong><em>需重点复核</em></article>
+          <article><span>退回补充</span><strong id="mReturned">0</strong><em>资料不完整</em></article>
+          <article><span>预计节省时间</span><strong id="mSaved">0h</strong><em>按单据量估算</em></article>
+        </div>
+          <div class="formula-bar">
+            <strong>计算口径</strong>
+          <span>自动审核率 = 无风险及低风险单据数 / 全部单据数；预计节省时间 = 无风险及低风险单据数 × 8 分钟 / 60。</span>
+          </div>
+
+        <div class="grid two-one">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>待处理事项</h3>
+              <span>中高风险优先</span>
+            </div>
+            <div id="todoList" class="stack"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>风险分布</h3>
+            <span>高 / 中 / 低 / 无风险</span>
+            </div>
+            <canvas id="riskChart" height="280" role="img" aria-label="风险等级分布图"></canvas>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>审核效率评估</h3>
+              <span>人工审核 vs 智能预审</span>
+            </div>
+            <canvas id="efficiencyChart" height="280" role="img" aria-label="人工审核与智能预审效率对比图"></canvas>
+          </section>
+        </div>
+      </section>
+
+      <section id="intake" class="view">
+        <div class="grid side-main">
+          <form id="voucherForm" class="panel form">
+            <h3>录入单据</h3>
+            <label>单据编号<input name="code" value="BX202606108" required></label>
+            <label>申请人<input name="applicant" value="林晨" required></label>
+            <label>部门<input name="department" value="市场部" required></label>
+            <label>费用类型<select name="type"><option>差旅费</option><option>业务招待费</option><option>办公费</option><option>培训费</option><option>固定资产采购</option></select></label>
+            <label>申请金额<input name="amount" type="number" value="4200" required></label>
+            <label>预算余额<input name="budget" type="number" value="6000" required></label>
+            <label>发票号码<input name="invoice" value="INV202606108" required></label>
+            <label>发票查验<select name="invoiceStatus"><option>已查验一致</option><option>未查验</option><option>查验异常</option></select></label>
+            <label>审批状态<select name="approvalStatus"><option>已审批</option><option>待审批</option><option>审批缺失</option></select></label>
+            <label>付款对象<input name="payee" value="深圳市云启科技有限公司"></label>
+            <label>合同编号<input name="contractNo" value="HT202606108"></label>
+            <label>建议科目<select name="subject"><option>销售费用-差旅费</option><option>管理费用-业务招待费</option><option>管理费用-办公费</option><option>管理费用-职工教育经费</option><option>固定资产</option></select></label>
+            <label>附件状态<select name="attachment"><option>完整</option><option>缺少发票</option><option>缺少审批单</option><option>缺少验收单</option></select></label>
+            <label>附件清单<input name="attachmentItems" value="发票、审批单、业务说明"></label>
+            <label>摘要<textarea name="summary" maxlength="500">客户拜访产生的交通及住宿费用</textarea></label>
+            <button class="primary">提交智能审核</button>
+          </form>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>CSV 批量导入</h3>
+              <span>适合财务共享中心台账</span>
+            </div>
+            <div id="dropZone" class="drop-zone">
+              <strong>拖入单据台账 CSV</strong>
+              <span>字段建议：code, applicant, department, type, amount, budget, invoice, invoiceStatus, approvalStatus, subject, attachment, summary</span>
+              <input id="csvFile" type="file" accept=".csv,.txt">
+            </div>
+            <div class="toolbar left">
+              <button class="secondary" id="downloadTemplate" type="button">下载模板</button>
+              <button class="secondary" id="clearImportHistory" type="button">清空记录</button>
+            </div>
+            <div class="hint-box">
+              <strong>最近导入记录</strong>
+              <div id="importHistory" class="mini-list"></div>
+            </div>
+            <div class="hint-box">
+              <strong>导入预览与校验</strong>
+              <div id="importPreview" class="mini-list"></div>
+            </div>
+            <div class="hint-box">
+              <strong>系统接入定位</strong>
+              <p>本系统不替代 OA 流程，而是作为 OA 或财务共享平台前置智能审核引擎，负责自动判断风险并生成审核意见。</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="review" class="view">
+        <section class="panel">
+          <div class="panel-head">
+            <h3>自动审核台账</h3>
+            <span>显示风险等级、触发规则、制度依据和审核建议</span>
+          </div>
+          <div class="toolbar">
+            <select id="riskFilter">
+              <option value="全部">全部风险</option>
+              <option value="高">高风险</option>
+              <option value="中">中风险</option>
+              <option value="低">低风险</option>
+              <option value="无">无风险</option>
+            </select>
+            <button class="secondary" data-go="intake">新增单据</button>
+            <button id="exportCsvBtn" class="secondary" type="button">导出CSV</button>
+            <button id="exportReportBtn" class="secondary" type="button">导出判定报告</button>
+            <button class="secondary" data-go="decision">进入人工复核</button>
+          </div>
+          <table>
+            <thead><tr><th>单据编号</th><th>申请人</th><th>费用类型</th><th>金额</th><th>状态</th><th>风险等级</th><th>审核结论</th><th>触发规则</th><th>操作</th></tr></thead>
+            <tbody id="reviewTable"></tbody>
+          </table>
+          <div class="hint-box"><strong>表格提示</strong><p>字段较多时可左右滚动查看完整信息；点击“单据详情”可在右侧抽屉查看完整字段、附件和规则命中。</p></div>
+          <div id="reviewPagination" style="text-align:right;margin-top:10px"></div>
+        </section>
+      </section>
+
+      <section id="risk" class="view">
+        <section class="panel">
+          <div class="panel-head">
+            <h3>风险中心</h3>
+            <span>系统自动聚合异常事项</span>
+          </div>
+          <div class="risk-summary-strip" id="riskSummaryStrip"></div>
+          <div class="risk-standard">
+            <strong>风险分级标准</strong>
+            <span>高风险：超预算、重复发票、查验异常；中风险：审批或附件缺失、大额招待、资产验收缺失；低风险：科目或填报信息轻微疑点；无风险：未触发审核规则。</span>
+          </div>
+          <div class="grid two">
+            <section class="sub-panel">
+              <div class="panel-head">
+                <h3>风险类型归类</h3>
+                <span>预算 / 发票 / 审批 / 附件 / 科目</span>
+              </div>
+              <div id="riskCategoryList" class="category-list"></div>
+            </section>
+            <section class="sub-panel">
+              <div class="panel-head">
+                <h3>风险趋势分析</h3>
+                <span>按当前样本数据折算统计</span>
+              </div>
+              <div class="toolbar left">
+                <select id="trendLevelFilter">
+                  <option value="全部">全部风险</option>
+                  <option value="高">高风险</option>
+                  <option value="中">中风险</option>
+                  <option value="低">低风险</option>
+                  <option value="无">无风险</option>
+                </select>
+                <select id="trendDeptFilter">
+                  <option value="全部">全部部门</option>
+                  <option>销售部</option>
+                  <option>研发中心</option>
+                  <option>行政部</option>
+                  <option>人力资源部</option>
+                  <option>市场部</option>
+                  <option>财务部</option>
+                  <option>工程部</option>
+                </select>
+              </div>
+              <canvas id="riskTrendChart" height="260" role="img" aria-label="风险趋势分析图"></canvas>
+            </section>
+          </div>
+          <div id="riskList" class="risk-list"></div>
+        </section>
+      </section>
+
+      <section id="rules" class="view">
+        <div class="grid side-main">
+          <form id="ruleForm" class="panel form">
+            <h3>新增审核规则</h3>
+            <label>规则编号<input name="id" value="R009" required></label>
+            <label>规则名称<input name="name" value="供应商黑名单校验" required></label>
+            <label>触发条件<input name="condition" value="供应商在限制交易名单中" required></label>
+            <label>优先级<input name="priority" type="number" value="80" min="1" max="100"></label>
+            <label>状态<select name="enabled"><option value="true">启用</option><option value="false">停用</option></select></label>
+            <label>风险等级<select name="level"><option>高</option><option>中</option><option>低</option></select></label>
+            <label>制度依据<input name="source" value="供应商准入与付款管理办法3.1.2" required></label>
+            <label>系统动作<textarea name="action" maxlength="500">暂停付款，提交财务主管和内审人员联合复核。</textarea></label>
+            <label>测试单据编号<input name="testCode" value="BX202606102"></label>
+            <button class="primary">保存规则</button>
+            <button class="secondary" id="testRule" type="button">测试规则</button>
+            <div id="ruleTestResult" class="hint-box">输入测试单据编号后，可查看规则测试结果。</div>
+          </form>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>审核规则引擎</h3>
+              <span>把财务制度转化为可执行规则</span>
+            </div>
+            <div class="execution-chain">
+              <strong>规则执行链</strong>
+              <span>按“启用状态 → 优先级 → 条件匹配 → 风险等级 → 制度依据 → 系统动作”的顺序执行，停用规则不会参与审核。</span>
+            </div>
+            <div class="rule-summary">
+              <div><strong id="ruleTotal">0</strong><span>规则总数</span></div>
+              <div><strong id="ruleHigh">0</strong><span>高风险规则</span></div>
+              <div><strong id="ruleAuto">0</strong><span>低风险规则</span></div>
+            </div>
+            <table>
+              <thead><tr><th>编号</th><th>规则名称</th><th>状态</th><th>优先级</th><th>触发条件</th><th>风险</th><th>制度依据</th><th>系统动作</th><th>维护</th></tr></thead>
+              <tbody id="ruleTable"></tbody>
+            </table>
+          </section>
+        </div>
+      </section>
+
+      <section id="knowledge" class="view">
+        <div class="grid two">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>财务制度知识库</h3>
+              <span>审核结论依据来源</span>
+            </div>
+            <input id="knowledgeSearch" placeholder="搜索制度名称、条款编号、绑定规则">
+            <table>
+              <thead><tr><th>制度名称</th><th>条款</th><th>绑定规则</th><th>适用场景</th><th>内容摘要</th></tr></thead>
+              <tbody id="knowledgeTable"></tbody>
+            </table>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>费用类型与科目映射</h3>
+              <span>避免科目归属错误</span>
+            </div>
+            <table>
+              <thead><tr><th>费用类型</th><th>建议科目</th><th>判断依据</th></tr></thead>
+              <tbody id="subjectTable"></tbody>
+            </table>
+          </section>
+        </div>
+      </section>
+
+      <section id="decision" class="view">
+        <div class="grid side-main">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>人工复核队列</h3>
+              <span>只处理系统无法自动通过的单据</span>
+            </div>
+            <table>
+              <thead><tr><th>单据</th><th>风险</th><th>当前状态</th><th>系统建议</th><th>人工处理</th></tr></thead>
+              <tbody id="decisionTable"></tbody>
+            </table>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>审核意见生成器</h3>
+              <span>按处理场景生成意见</span>
+            </div>
+            <label>意见模板<select id="opinionTemplate"><option value="复核">复核意见</option><option value="退回">退回补充</option><option value="通过">审核通过</option></select></label>
+            <div id="opinionBox" class="opinion-box"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="auditTrail" class="view">
+        <section class="panel">
+          <div class="panel-head">
+            <h3>审计留痕</h3>
+            <span>记录系统判断、人工采纳和处理结果，表格支持横向滚动</span>
+          </div>
+          <div class="security-panel">
+            <div>
+              <strong>本地数据保护</strong>
+              <span>演示版数据保存在本机浏览器缓存中，系统会对导出报告生成校验码，并支持清除演示缓存，降低共享电脑上的数据残留风险。</span>
+            </div>
+            <button id="clearLocalData" class="secondary">清除演示缓存</button>
+          </div>
+          <table>
+            <thead><tr><th>时间</th><th>操作人</th><th>角色</th><th>对象</th><th>前状态</th><th>后状态</th><th>设备/IP</th><th>校验码</th></tr></thead>
+            <tbody id="logTable"></tbody>
+          </table>
+        </section>
+      </section>
+    </main>
+  </div>
+  <div id="detailDrawer" class="drawer">
+    <div class="drawer-panel">
+      <div class="panel-head">
+        <h3>单据详情</h3>
+        <button id="closeDetail" class="secondary">关闭</button>
+      </div>
+      <div id="voucherDetail" class="detail-box"></div>
+    </div>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
